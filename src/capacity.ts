@@ -18,6 +18,15 @@ export function setMaxPending(
   return { ok: true, state: { ...state, maxPending } };
 }
 
+/** How many more pending or ready drafts fit under maxPending. */
+export function slotsLeft(state: QueueState): number {
+  const active = state.items.filter(
+    (i) => i.status === "pending" || i.status === "ready"
+  ).length;
+  const left = state.maxPending - active;
+  return left > 0 ? left : 0;
+}
+
 /** Clone an item as a new pending draft (educational retry / variant). */
 export function duplicateDraft(
   state: QueueState,
