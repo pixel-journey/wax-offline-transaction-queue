@@ -1,7 +1,7 @@
 # Education — offline FIFO of action drafts
 
 > **Rung:** `npm test` passes. The pure queue never broadcasts.  
-> **The test is the rule.** A host app can pass a WharfKit session to `drainNextWithSession`. This file does not call it.
+> **The test is the rule.** A host app can pass a WharfKit session to `drainNextWithSession` only after `canDrainHead` accepts a confirmed intent. This file does not call either.
 
 Offline queues exist so a player can **plan** actions while disconnected, then confirm each one when online. They are not silent auto-broadcasters.
 
@@ -11,7 +11,7 @@ Offline queues exist so a player can **plan** actions while disconnected, then c
 | --- | --- |
 | Beginner | Five drafts fill the default string FIFO; the sixth is refused |
 | Intermediate | Peek is FIFO; mark failed removes the head from peek; duplicate active pairs warn |
-| Masterclass | Capacity 1–50; live drain is host-supplied session only; never auto-loop fee actions |
+| Masterclass | Capacity 1–50; live drain is host-supplied session only; confirm required; never auto-loop fee actions |
 
 ---
 
@@ -38,6 +38,7 @@ npm test
 | --- | --- |
 | Pure core | Queue, storage, TTL, export — never silent-broadcast |
 | Optional RPC probe | `get_info` soft-fail |
+| Sign gate | `canDrainHead` — confirm, session, no private key, no fee auto-loop |
 | Live drain sketch | `drainNextWithSession` → real `session.transact` only when **you** pass a WharfKit session |
 
 ### Capacity
@@ -56,14 +57,15 @@ Two pending items with the same `account` + `name` produce a **warn** (not a har
 
 ## Masterclass — live drain honesty
 
-`drainNextWithSession`:
+Order of operations:
 
-1. Peeks the FIFO head.
-2. Builds actions via `draftToActions`.
-3. Calls **your** `session.transact`.
-4. Marks success as terminal handled, or failure as `failed`.
+1. Peek the FIFO head.
+2. `canDrainHead` with `{ confirmed, hasSession, actor }`. Fail closed if the user did not confirm, if there is no session, if the draft looks like a private key, if `batchSize > 1` on a fee-or-auth action, or if `permission` is `owner` on those actions.
+3. `draftToActions` builds the action object.
+4. **Your** `session.transact`.
+5. Mark success as terminal handled, or failure as `failed`.
 
-This repository does **not** import `@wharfkit/session`. The sketch is typed for a host that already has SessionKit + wallet plugins.
+This repository does **not** import `@wharfkit/session`. The sketch is typed for a host that already has SessionKit + wallet plugins. See [WHARFKIT-AND-OFFLINE-FLOW.md](WHARFKIT-AND-OFFLINE-FLOW.md).
 
 ### Attack → lab behavior
 
@@ -71,16 +73,21 @@ This repository does **not** import `@wharfkit/session`. The sketch is typed for
 | --- | --- |
 | Sixth draft beyond default string FIFO | refused |
 | Auto-broadcast on enqueue | never — pure core has no network |
+| Drain without confirm | `canDrainHead` refused |
+| Drain without a session | refused |
+| `batchSize: 5` on a transfer | refused |
+| `permission: "owner"` on a transfer | refused |
+| Private key in `data` | refused |
 | Lower maxPending below active count | refused |
-| Drain without a session | host must supply one; tests do not |
-| Loop drain without user consent | README forbids on fee-bearing actions |
 
 ### Exercises
 
 1. After five enqueues, is `buyram` accepted? (**No**.)  
 2. After mark failed, what does peek return? (**null**.)  
 3. Does this repo call `orng.wax` or `eosio.token`? (**No**.)  
-4. Who provides the WharfKit session for live drain? (**The host app.**)
+4. Who provides the WharfKit session for live drain? (**The host app.**)  
+5. Can you drain a transfer with `confirmed: false`? (**No**.)  
+6. Can you auto-loop five transfers with one confirm? (**No**.)
 
 ---
 
@@ -89,3 +96,4 @@ This repository does **not** import `@wharfkit/session`. The sketch is typed for
 - Silent background broadcast of queued actions
 - A bundled WharfKit login flow inside this package
 - That queue status "cancelled" always means on-chain success in every product fork
+- That a green `canDrainHead` already paid CPU or moved tokens
