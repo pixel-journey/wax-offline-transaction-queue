@@ -1,10 +1,10 @@
 # wax-offline-transaction-queue
 
 > **Trust label:** `educational-reference`  
-> **Status:** Course-format upgrade (2026-11-26) · signGate pass 2026-12-16  
+> **Status:** Course-format upgrade (2026-11-26) · signGate pass 2026-12-16 · finality pass 2026-12-22  
 > **Catalog:** `wax-ecosystem-blueprint-catalog` (private index; not this public course)
 
-**One-sentence goal:** Teach a **client-side FIFO of action drafts** — plan offline, confirm later — without silent auto-broadcast.
+**One-sentence goal:** Teach a **client-side FIFO of action drafts** — plan offline, confirm later — without silent auto-broadcast, and without calling a reversible block "done."
 
 ## Locked scene
 
@@ -17,6 +17,8 @@
 | `canDrainHead` without confirm | refused |
 | `batchSize: 5` on a transfer | refused |
 | Private key in draft `data` | refused |
+| Head 1000, LIB 900, tx in block 950 | `reversible`. Not a success screen. |
+| Same view, tx in block 900 | `irreversible` on that node's view |
 
 ```bash
 npm install && npm test && npm run dev
@@ -28,6 +30,7 @@ npm install && npm test && npm run dev
 | --- | --- |
 | Pure core | Queue, storage, TTL, export — never silent-broadcast |
 | Sign gate | `src/signGate.ts` — confirm, session, no key material, no fee auto-loop |
+| Finality | `src/finality.ts` — head versus `last_irreversible_block_num`. Course: [FINALITY.md](FINALITY.md) |
 | Optional RPC probe | `get_info` soft-fail |
 | Live drain sketch | `drainNextWithSession` → your WharfKit `session.transact` only when **you** pass a session |
 
@@ -43,18 +46,21 @@ This package does **not** import `@wharfkit/session`. The host app installs Sess
 - Live drain is host-supplied session only — no auto-loop of fee-bearing actions
 - Conflict hints are **warn**, not hard refuse
 - A draft is always preview-only until confirm + `transact`
+- A transaction in the head is not done. `showAsDone` is true only for `irreversible`
 
 ## Docs
 
 | File | Role |
 | --- | --- |
 | [EDUCATION.md](EDUCATION.md) | Beginner → Intermediate → Masterclass course |
+| [FINALITY.md](FINALITY.md) | When the success screen is allowed |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Layer diagram |
 | [POLICY.md](POLICY.md) · [WHARFKIT-AND-OFFLINE-FLOW.md](WHARFKIT-AND-OFFLINE-FLOW.md) | Honesty + host integration |
 
 ## Related
 
 - WharfKit session patterns in host dApps (not bundled here)
+- [wax-public-endpoint-failover](https://github.com/pixel-journey/wax-public-endpoint-failover) — stale head before you push
 - [wax-reduced-motion-dashboard](https://github.com/pixel-journey/wax-reduced-motion-dashboard) — offline UX flags
 
 ## License
