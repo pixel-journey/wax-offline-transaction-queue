@@ -1,7 +1,7 @@
 # wax-offline-transaction-queue
 
 > **Trust label:** `educational-reference`  
-> **Status:** Course-format upgrade (2026-11-26) · signGate pass 2026-12-16 · finality pass 2026-12-22 · TAPOS pass 2026-12-22  
+> **Status:** Course-format upgrade (2026-11-26) · signGate pass 2026-12-16 · finality pass 2026-12-22 · TAPOS pass 2026-12-22 · push-status pass 2026-12-22  
 > **Catalog:** `wax-ecosystem-blueprint-catalog` (private index; not this public course)
 
 **One-sentence goal:** Teach a **client-side FIFO of action drafts** — plan offline, confirm later — without silent auto-broadcast, without freezing TAPOS in the queue, and without calling a reversible block "done."
@@ -22,6 +22,8 @@
 | Lifetime **3601** s or **29** s | cannot pack |
 | Ref taken **61** s ago | stale — fresh `get_info` required |
 | Packed tx stored in the queue | refused |
+| Push `expired` | must rebuild pack — not resubmit |
+| Push `accepted` + irreversible inclusion | only then `mayTreatAsFinal` |
 
 ```bash
 npm install && npm test && npm run dev
@@ -34,6 +36,7 @@ npm install && npm test && npm run dev
 | Pure core | Queue, storage, TTL, export — never silent-broadcast |
 | Sign gate | `src/signGate.ts` — confirm, session, no key material, no fee auto-loop |
 | Finality | `src/finality.ts` — head versus `last_irreversible_block_num`. Course: [FINALITY.md](FINALITY.md) |
+| Push status | `src/pushStatus.ts` — accepted ≠ done; resubmit rules. Course: [PUSH-STATUS.md](PUSH-STATUS.md) |
 | TAPOS | `src/tapos.ts` — lifetime **30–3600** s, fresh ref at drain. Course: [TAPOS.md](TAPOS.md) |
 | Optional RPC probe | `get_info` soft-fail |
 | Live drain sketch | `drainNextWithSession` → your WharfKit `session.transact` only when **you** pass a session |
@@ -59,6 +62,7 @@ This package does **not** import `@wharfkit/session`. The host app installs Sess
 | --- | --- |
 | [EDUCATION.md](EDUCATION.md) | Beginner → Intermediate → Masterclass course |
 | [FINALITY.md](FINALITY.md) | When the success screen is allowed |
+| [PUSH-STATUS.md](PUSH-STATUS.md) | accepted / duplicate / rebuild |
 | [TAPOS.md](TAPOS.md) | Expiration and ref_block at drain time |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Layer diagram |
 | [POLICY.md](POLICY.md) · [WHARFKIT-AND-OFFLINE-FLOW.md](WHARFKIT-AND-OFFLINE-FLOW.md) | Honesty + host integration |
