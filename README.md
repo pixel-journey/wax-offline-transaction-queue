@@ -1,7 +1,7 @@
 # wax-offline-transaction-queue
 
 > **Trust label:** `educational-reference`  
-> **Status:** Course-format upgrade (2026-11-26) · signGate · finality · TAPOS · push-status · trx-limits pass 2026-12-22  
+> **Status:** Course-format upgrade (2026-11-26) · signGate · finality · TAPOS · push-status · trx-limits · deferred 2026-12-27  
 > **Catalog:** `wax-ecosystem-blueprint-catalog` (private index; not this public course)
 
 **One-sentence goal:** Teach a **client-side FIFO of action drafts** — plan offline, confirm later — without silent auto-broadcast, without freezing TAPOS in the queue, and without calling a reversible block "done."
@@ -25,6 +25,7 @@
 | Push `expired` | must rebuild pack — not resubmit |
 | Push `accepted` + irreversible inclusion | only then `mayTreatAsFinal` |
 | `max_cpu_usage_ms: 0` | means **default**, not free / unlimited |
+| Deferred `delay_sec` > 0 | **not** final; prefer a later explicit transaction |
 
 ```bash
 npm install && npm test && npm run dev
@@ -40,6 +41,7 @@ npm install && npm test && npm run dev
 | Push status | `src/pushStatus.ts` — accepted ≠ done; resubmit rules. Course: [PUSH-STATUS.md](PUSH-STATUS.md) |
 | Trx limits | `src/trxLimits.ts` — zero = default. Course: [TRX-LIMITS.md](TRX-LIMITS.md) |
 | TAPOS | `src/tapos.ts` — lifetime **30–3600** s, fresh ref at drain. Course: [TAPOS.md](TAPOS.md) |
+| Deferred | `src/deferred.ts` — schedule ≠ final. Course: [DEFERRED.md](DEFERRED.md) |
 | Optional RPC probe | `get_info` soft-fail |
 | Live drain sketch | `drainNextWithSession` → your WharfKit `session.transact` only when **you** pass a session |
 
@@ -57,6 +59,7 @@ This package does **not** import `@wharfkit/session`. The host app installs Sess
 - A draft is always preview-only until confirm + `transact`
 - A transaction in the head is not done. `showAsDone` is true only for `irreversible`
 - The queue stores actions, not a frozen packed transaction
+- Do not design new flows on deferred transactions
 
 ## Docs
 
@@ -67,6 +70,7 @@ This package does **not** import `@wharfkit/session`. The host app installs Sess
 | [PUSH-STATUS.md](PUSH-STATUS.md) | accepted / duplicate / rebuild |
 | [TRX-LIMITS.md](TRX-LIMITS.md) | max_cpu / max_net header semantics |
 | [TAPOS.md](TAPOS.md) | Expiration and ref_block at drain time |
+| [DEFERRED.md](DEFERRED.md) | delay_sec is not finality |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Layer diagram |
 | [POLICY.md](POLICY.md) · [WHARFKIT-AND-OFFLINE-FLOW.md](WHARFKIT-AND-OFFLINE-FLOW.md) | Honesty + host integration |
 
