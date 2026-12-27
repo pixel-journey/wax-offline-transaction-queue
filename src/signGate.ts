@@ -8,8 +8,12 @@
 
 import type { QueueItem } from "./types";
 
-/** Actions that spend value or change authority. One confirm each. */
+/**
+ * Actions that spend value, change authority, or bind irreversible market/drop state.
+ * One confirm each — do not auto-loop these in batchSize > 1.
+ */
 export const FEE_OR_AUTH_ACTIONS = new Set([
+  // tokens / resources
   "transfer",
   "retire",
   "buyram",
@@ -18,11 +22,36 @@ export const FEE_OR_AUTH_ACTIONS = new Set([
   "delegatebw",
   "undelegatebw",
   "powerup",
+  "refund",
+  // permissions
   "updateauth",
   "deleteauth",
   "linkauth",
   "unlinkauth",
+  // governance
   "voteproducer",
+  "regproxy",
+  "claimrewards",
+  // msig
+  "propose",
+  "approve",
+  "unapprove",
+  "cancel",
+  "exec",
+  // AtomicMarket
+  "announcesale",
+  "cancelsale",
+  "purchasesale",
+  "assertsale",
+  // AtomicAssets
+  "createoffer",
+  "acceptoffer",
+  "declineoffer",
+  "canceloffer",
+  "burnasset",
+  // packs / drops
+  "claimunboxed",
+  "claimdrop",
 ]);
 
 export type DrainIntent = {
@@ -63,7 +92,7 @@ export function draftLooksLikePrivateKey(item: QueueItem): boolean {
 /**
  * Preflight one queue head. Does not call session.transact.
  * batchSize > 1 is refused when the head is fee-or-auth, so a host cannot
- * silent-loop transfers.
+ * silent-loop transfers, listings, or claims.
  */
 export function canDrainHead(
   item: QueueItem | null,
