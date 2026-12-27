@@ -11,10 +11,30 @@ const transfer: QueueItem = {
   createdAt: "2026-10-22T00:00:00.000Z",
 };
 
+const purchase: QueueItem = {
+  id: "q2",
+  account: "atomicmarket",
+  name: "purchasesale",
+  data: { buyer: "alice", sale_id: "42" },
+  status: "pending",
+  createdAt: "2026-10-22T00:00:00.000Z",
+};
+
+const claimdrop: QueueItem = {
+  id: "q3",
+  account: "atomicdropsx",
+  name: "claimdrop",
+  data: { claimer: "alice", drop_id: "1001", claim_amount: 1 },
+  status: "ready",
+  createdAt: "2026-10-22T00:00:00.000Z",
+};
+
 describe("signGate", () => {
   it("requires confirm and session, refuses auto-loop of transfers", () => {
     expect(isPreviewOnly(transfer)).toBe(true);
     expect(isFeeOrAuthAction(transfer)).toBe(true);
+    expect(isFeeOrAuthAction(purchase)).toBe(true);
+    expect(isFeeOrAuthAction(claimdrop)).toBe(true);
     expect(mayPreviewActions(transfer)).toBe(true);
     expect(mayPreviewActions(null)).toBe(false);
 
@@ -50,6 +70,23 @@ describe("signGate", () => {
         batchSize: 5,
       }).ok
     ).toBe(false);
+
+    expect(
+      canDrainHead(purchase, {
+        confirmed: true,
+        hasSession: true,
+        actor: "alice",
+        batchSize: 3,
+      }).ok
+    ).toBe(false);
+
+    expect(
+      canDrainHead(claimdrop, {
+        confirmed: true,
+        hasSession: true,
+        actor: "alice",
+      }).ok
+    ).toBe(true);
 
     expect(
       canDrainHead(transfer, {
