@@ -40,7 +40,7 @@ describe("chainIdGate", () => {
       planOriginMayPush({
         chainId: WAX_MAINNET_CHAIN_ID,
         headAgeSec: 1,
-        inBackoff: true,
+        inCooldown: true,
       }).originMayPush
     ).toBe(false);
 
