@@ -1,7 +1,7 @@
 # wax-offline-transaction-queue
 
 > **Trust label:** `educational-reference`  
-> **Status:** Course-format upgrade (2026-11-26) · signGate · finality · TAPOS · push-status · trx-limits · deferred · drain plan 2026-12-27  
+> **Status:** Course-format upgrade (2026-11-26) · signGate · finality · TAPOS · push-status · trx-limits · deferred · drain plan 2026-12-27 · chain_id gate 2026-12-30  
 > **Catalog:** `wax-ecosystem-blueprint-catalog` (private index; not this public course)
 
 **One-sentence goal:** Teach a **client-side FIFO of action drafts** — plan offline, confirm later — without silent auto-broadcast, without freezing TAPOS in the queue, and without calling a reversible block "done."
@@ -27,6 +27,7 @@
 | `max_cpu_usage_ms: 0` | means **default**, not free / unlimited |
 | Deferred `delay_sec` > 0 | **not** final; prefer a later explicit transaction |
 | Drain without `originMayPush` | refused — [docs/DRAIN-PLAN.md](docs/DRAIN-PLAN.md) |
+| Wrong `chain_id` / head > 180s / cooldown | `originMayPush` false — [docs/CHAIN-ID-GATE.md](docs/CHAIN-ID-GATE.md) |
 
 ```bash
 npm install && npm test && npm run dev
@@ -39,6 +40,7 @@ npm install && npm test && npm run dev
 | Pure core | Queue, storage, TTL, export — never silent-broadcast |
 | Sign gate | `src/signGate.ts` — confirm, session, no key material, no fee auto-loop |
 | Drain plan | `src/drainPlan.ts` — health + confirm + fresh TAPOS. Course: [docs/DRAIN-PLAN.md](docs/DRAIN-PLAN.md) |
+| Chain id gate | `src/chainIdGate.ts` — WAX mainnet + head age before pack. Course: [docs/CHAIN-ID-GATE.md](docs/CHAIN-ID-GATE.md) |
 | Finality | `src/finality.ts` — head versus `last_irreversible_block_num`. Course: [FINALITY.md](FINALITY.md) |
 | Push status | `src/pushStatus.ts` — accepted ≠ done; resubmit rules. Course: [PUSH-STATUS.md](PUSH-STATUS.md) |
 | Trx limits | `src/trxLimits.ts` — zero = default. Course: [TRX-LIMITS.md](TRX-LIMITS.md) |
@@ -69,6 +71,7 @@ This package does **not** import `@wharfkit/session`. The host app installs Sess
 | --- | --- |
 | [EDUCATION.md](EDUCATION.md) | Beginner → Intermediate → Masterclass course |
 | [docs/DRAIN-PLAN.md](docs/DRAIN-PLAN.md) | Confirm + health + TAPOS before pack |
+| [docs/CHAIN-ID-GATE.md](docs/CHAIN-ID-GATE.md) | Mainnet chain_id + head age before pack |
 | [FINALITY.md](FINALITY.md) | When the success screen is allowed |
 | [PUSH-STATUS.md](PUSH-STATUS.md) | accepted / duplicate / rebuild |
 | [TRX-LIMITS.md](TRX-LIMITS.md) | max_cpu / max_net header semantics |
@@ -81,6 +84,7 @@ This package does **not** import `@wharfkit/session`. The host app installs Sess
 
 - WharfKit session patterns in host dApps (not bundled here)
 - [wax-public-endpoint-failover](https://github.com/pixel-journey/wax-public-endpoint-failover) — stale head before you push
+- [wax-hardware-wallet-integration-patterns](https://github.com/pixel-journey/wax-hardware-wallet-integration-patterns) — same chain_id gate before device prompt
 - [px-cpu-eosio-powerup-sponsor-pool](https://github.com/pixel-journey/px-cpu-eosio-powerup-sponsor-pool) — account CPU vs trx header caps
 - [wax-reduced-motion-dashboard](https://github.com/pixel-journey/wax-reduced-motion-dashboard) — offline UX flags
 
